@@ -1,0 +1,20 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+examples/
+
+# Virtual environments
+.venv
+
+# Local secrets
+.env
+
+# macOS
+.DS_Store
+
+# Documents written by scripts/verify_mcp.py
+scripts/output/

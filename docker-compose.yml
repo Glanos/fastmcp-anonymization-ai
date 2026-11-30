@@ -1,0 +1,8 @@
+services:
+  glanosmcp:
+    build: .
+    environment:
+      # Served at the root path: nginx maps https://<host>/mcp/ to this
+      MCP_PATH: "/"
+    ports:
+      - "1995:8000"
