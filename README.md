@@ -12,7 +12,7 @@
 
 A multi-tenant MCP server, built with [FastMCP](https://gofastmcp.com), that
 exposes the tools of the `glanos_anonymization.tool` module
-(`GlanosAnonymizationTools`, library version 2.24+) as MCP tools. The tools are
+(`GlanosAnonymizationTools`, library version 2.24+) of the [python-anonymization-ai library](https://github.com/Glanos/python-anonymization-ai) as MCP tools. The tools are
 taken from the library's `definitions()`, so new library tools show up here
 automatically after a version bump.
 
