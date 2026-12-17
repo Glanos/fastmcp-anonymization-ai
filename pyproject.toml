@@ -1,6 +1,6 @@
 [project]
 name = "glanosmcp"
-version = "2.24"
+version = "2.24.1"
 description = "MCP server exposing glanos-anonymization library tools via FastMCP"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

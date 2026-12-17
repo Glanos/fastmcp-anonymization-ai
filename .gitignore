@@ -13,8 +13,15 @@ examples/
 # Local secrets
 .env
 
+# Installation settings of docker-compose.oidc.yml (see oidc.env.example)
+oidc.env
+
 # macOS
 .DS_Store
 
 # Documents written by scripts/verify_mcp.py
 scripts/output/
+
+# Internal notes and the Glanos-specific Entra test kit
+from_chat_gpt/
+scripts/entra-test/

@@ -1,0 +1,17 @@
+# GlanosMCP in oidc mode for one installation, next to the header-mode service of
+# docker-compose.yml. The installation's settings come from oidc.env (copy
+# oidc.env.example and fill it in; it is not committed). Start it as its own project:
+#
+#   docker compose -p glanosmcp-oidc -f docker-compose.oidc.yml up -d --build
+#
+# nginx must pass both MCP_PATH and /.well-known/oauth-protected-resource<MCP_PATH>
+# to port 1996 unchanged (see README.md, "OIDC mode").
+services:
+  glanosmcp-oidc:
+    build: .
+    env_file: oidc.env
+    environment:
+      GLANOS_AUTH_MODE: oidc
+    ports:
+      # Only reachable through nginx on the same host
+      - "127.0.0.1:1996:8000"

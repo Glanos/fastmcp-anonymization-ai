@@ -71,6 +71,23 @@ def test_instructions_contain_header_hint_and_usage_guide():
     assert "X-Glanos-Token" in instructions
     assert "X-Glanos-Base-Url" in instructions
     assert GlanosAnonymizationTools.usage_guide in instructions
+    assert "offers only" not in instructions
+
+
+def test_allowed_tools_limit_header_mode_too():
+    mcp = server.create_server(allowed_tools=["fetch", "anonymize"])
+
+    async def run():
+        async with Client(mcp) as client:
+            return [tool.name for tool in await client.list_tools()]
+
+    assert sorted(asyncio.run(run())) == ["anonymize", "fetch"]
+    assert "offers only these tools: anonymize, fetch" in mcp.instructions
+
+
+def test_unknown_allowed_tool_stops_the_server():
+    with pytest.raises(SystemExit, match="unknown tools: anonymise"):
+        server.create_server(allowed_tools=["anonymise", "fetch"])
 
 
 def test_call_without_headers_is_rejected():
@@ -87,6 +104,29 @@ def test_call_is_dispatched_to_the_tenant_from_the_headers(tenant):
     assert tenant.calls[0][1]["query"] == "Default"
     assert tenant.calls[0][1]["limit"] == 5
     assert result.structured_content == {"items": [], "total": 0}
+
+
+def test_base_url_outside_the_allowlist_is_rejected(tenant, monkeypatch):
+    monkeypatch.setenv("GLANOS_ALLOWED_BASE_URLS", "https://b.example")
+
+    with pytest.raises(ToolError, match="'https://a.example' is not allowed"):
+        _call("list_settings", {})
+    assert tenant.requested == []
+
+
+def test_base_url_on_the_allowlist_is_accepted(tenant, monkeypatch):
+    # A trailing slash on either side does not matter
+    monkeypatch.setenv("GLANOS_ALLOWED_BASE_URLS", "https://b.example, https://a.example/")
+
+    _call("list_settings", {})
+    assert tenant.requested == [("token-a", "https://a.example")]
+
+
+def test_allowlist_needs_an_exact_match(tenant, monkeypatch):
+    monkeypatch.setenv("GLANOS_ALLOWED_BASE_URLS", "https://a.example.evil.com,https://a.example/api")
+
+    with pytest.raises(ToolError, match="not allowed"):
+        _call("list_settings", {})
 
 
 def test_api_error_becomes_tool_error_with_status(tenant):
